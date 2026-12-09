@@ -226,6 +226,159 @@ export async function validatePurchaseEmail(inputEmail) {
 }
 
 /**
+ * Formata nome amigável a partir do e-mail caso não exista nome salvo
+ */
+function inferNameFromEmail(email) {
+  const prefix = (email || '').split('@')[0] || 'Aluno'
+  return prefix
+    .replace(/[._-]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ') || 'Aluno Nexa Fit'
+}
+
+/**
+ * Acesso direto ao aplicativo com Celular + E-mail (sem bloqueio por webhook)
+ * Aproveita plano existente no Supabase/cache se houver, ou libera acesso imediato.
+ */
+export async function directLoginWithPhoneAndEmail({ phone, email }) {
+  const cleanDigits = String(phone || '').replace(/\D/g, '')
+  const cleanEmail = String(email || '').toLowerCase().trim()
+
+  if (cleanDigits.length < 10 || cleanDigits.length > 13) {
+    return {
+      success: false,
+      error: 'Digite um número de celular válido com DDD (ex: 11 99999-9999).'
+    }
+  }
+
+  if (!cleanEmail || !/\S+@\S+\.\S+/.test(cleanEmail)) {
+    return {
+      success: false,
+      error: 'Digite um e-mail válido para acessar o aplicativo.'
+    }
+  }
+
+  // Verifica se já existe uma assinatura registrada (para preservar o plano real, se houver)
+  let existingPurchase = null
+  try {
+    if (supabase) {
+      const { data } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('email', cleanEmail)
+        .maybeSingle()
+
+      if (data?.daily_logs?.subscription) {
+        existingPurchase = data.daily_logs.subscription
+      }
+    }
+  } catch (e) {}
+
+  if (!existingPurchase) {
+    const localPurchases = getRegisteredPurchases()
+    existingPurchase = localPurchases.find(p => p.email === cleanEmail) || null
+  }
+
+  const now = new Date()
+  const fallbackExpires = new Date(now)
+  fallbackExpires.setDate(fallbackExpires.getDate() + 3650) // Acesso direto vitalício/longo prazo
+
+  const existingExpires = existingPurchase?.expiresAt ? new Date(existingPurchase.expiresAt) : null
+  const isExistingValid = existingExpires && existingExpires > now
+
+  const resolvedName =
+    existingPurchase?.name ||
+    localStorage.getItem('nexafit_name') ||
+    inferNameFromEmail(cleanEmail)
+
+  const subscriptionRecord = isExistingValid
+    ? {
+        ...existingPurchase,
+        phone: cleanDigits,
+        isValid: true
+      }
+    : {
+        email: cleanEmail,
+        phone: cleanDigits,
+        name: resolvedName,
+        planId: 'premium_v2',
+        planName: 'Nexa FIT PRO • Acesso Completo',
+        durationDays: 3650,
+        purchasedAt: now.toISOString(),
+        expiresAt: fallbackExpires.toISOString(),
+        status: 'paid',
+        transactionId: `DIRECT-${Date.now()}`
+      }
+
+  const expiresDate = new Date(subscriptionRecord.expiresAt)
+  const daysRemaining = Math.max(1, Math.ceil(Math.abs(expiresDate - now) / (1000 * 60 * 60 * 24)))
+
+  const session = {
+    user: {
+      email: cleanEmail,
+      phone: cleanDigits,
+      name: resolvedName,
+      avatar: '/logo.png'
+    },
+    subscription: {
+      ...subscriptionRecord,
+      daysRemaining,
+      expiresDateFormatted: expiresDate.toLocaleDateString('pt-BR'),
+      isValid: true
+    }
+  }
+
+  // Persiste sessão ativa localmente para liberação instantânea do app
+  localStorage.setItem(STORAGE_KEY_AUTH_USER, JSON.stringify(session.user))
+  localStorage.setItem(STORAGE_KEY_SUBSCRIPTION, JSON.stringify(session.subscription))
+  localStorage.setItem('nexafit_purchased', 'true')
+  localStorage.setItem('nexafit_email', cleanEmail)
+  localStorage.setItem('nexafit_phone', cleanDigits)
+  localStorage.setItem('nexafit_celular', cleanDigits)
+  if (resolvedName) localStorage.setItem('nexafit_name', resolvedName)
+
+  // Salva também no registro local de compras
+  try {
+    const current = getRegisteredPurchases()
+    const filtered = current.filter(p => p.email !== cleanEmail)
+    filtered.push(subscriptionRecord)
+    localStorage.setItem(STORAGE_KEY_PURCHASES, JSON.stringify(filtered))
+  } catch (e) {}
+
+  // Sincroniza em background com Supabase (sem travar o acesso caso offline)
+  try {
+    if (supabase) {
+      supabase.from('profiles').upsert(
+        {
+          email: cleanEmail,
+          celular: cleanDigits,
+          nome: resolvedName,
+          daily_logs: {
+            subscription: subscriptionRecord,
+            phone: cleanDigits,
+            updated_at: now.toISOString()
+          }
+        },
+        { onConflict: 'email' }
+      ).then(() => {}).catch(() => {})
+    }
+  } catch (e) {}
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('nexafit-auth-change'))
+  }
+
+  return {
+    success: true,
+    user: session.user,
+    subscription: session.subscription
+  }
+}
+
+/**
  * Retorna o usuário e plano atualmente autenticados
  */
 export function getCurrentAuthSession() {

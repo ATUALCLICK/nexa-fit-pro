@@ -1,61 +1,70 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { validatePurchaseEmail, registerWebhookPurchase, PLANS_CONFIG } from '../lib/authAccess'
+import { Smartphone, Mail, Lock, Zap, CheckCircle2 } from 'lucide-react'
+import { directLoginWithPhoneAndEmail } from '../lib/authAccess'
 import { trackCompleteRegistration } from '../lib/metaTracking'
 
 /* ========================================================
-   NEXA FIT PRO — Portal de Acesso do Aluno (Login por E-mail de Compra)
-   Validação de Pagamento via Webhook / Supabase & Duração de Planos
+   NEXA FIT PRO — Login Direto (Celular + E-mail)
+   Acesso imediato ao aplicativo apenas com celular e e-mail
    ======================================================== */
 
-export default function Login() {
-  const [email, setEmail] = useState('')
+function formatPhoneBR(value) {
+  const digits = String(value || '').replace(/\D/g, '').slice(0, 11)
+  if (digits.length <= 2) return digits
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+}
+
+export default function Login({ onSuccess }) {
+  const [phone, setPhone] = useState(() => {
+    const saved = localStorage.getItem('nexafit_phone') || ''
+    return saved ? formatPhoneBR(saved) : ''
+  })
+  const [email, setEmail] = useState(() => localStorage.getItem('nexafit_email') || '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [hint, setHint] = useState('')
   const [successInfo, setSuccessInfo] = useState(null)
   const navigate = useNavigate()
 
   const handleLogin = async (e) => {
     e.preventDefault()
     setError('')
-    setHint('')
     setSuccessInfo(null)
-
-    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) {
-      setError('Por favor, digite um e-mail válido.')
-      return
-    }
-
     setLoading(true)
 
     try {
-      const result = await validatePurchaseEmail(email)
+      const result = await directLoginWithPhoneAndEmail({ phone, email })
 
       if (result.success) {
         setSuccessInfo(result.subscription)
 
-        // ─── Meta Tracking: CompleteRegistration (login confirmou compra) ───
-        trackCompleteRegistration(
-          { email: email.trim() },
-          {
-            content_name: result.subscription?.planName || 'Nexa FIT PRO',
-            status: 'complete',
-            value: result.subscription?.value || '0',
-            currency: 'BRL',
-          }
-        )
+        try {
+          trackCompleteRegistration(
+            {
+              email: result.user.email,
+              phone: result.user.phone
+            },
+            {
+              content_name: result.subscription?.planName || 'Nexa FIT PRO',
+              status: 'complete',
+              currency: 'BRL'
+            }
+          )
+        } catch (err) {}
+
+        if (onSuccess) onSuccess(result)
 
         setTimeout(() => {
-          navigate('/')
-        }, 1200)
+          navigate('/', { replace: true })
+        }, 650)
       } else {
-        setError(result.error)
-        setHint(result.hint || '')
+        setError(result.error || 'Confira seu celular e e-mail para entrar.')
       }
     } catch (err) {
       console.error(err)
-      setError('Erro ao validar acesso. Tente novamente em instantes.')
+      setError('Erro ao liberar acesso. Tente novamente em instantes.')
     } finally {
       setLoading(false)
     }
@@ -64,7 +73,7 @@ export default function Login() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'radial-gradient(ellipse at top, #141a0d 0%, #0a0a0a 60%, #050505 100%)',
+      background: 'radial-gradient(ellipse at top, #141f0b 0%, #0a0a0a 58%, #050505 100%)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -73,59 +82,70 @@ export default function Login() {
       color: '#fff',
       fontFamily: 'var(--font-primary)'
     }}>
-      
-      {/* Container Principal */}
       <div style={{ width: '100%', maxWidth: 420 }}>
-        
-        {/* Logotipo */}
-        <div style={{ textAlign: 'center', marginBottom: 28 }}>
+        {/* Logotipo & Cabeçalho */}
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <img
             src="/logo.png"
             alt="NEXA FIT PRO"
-            style={{ height: 48, margin: '0 auto 12px', display: 'block', objectFit: 'contain' }}
+            style={{ height: 48, margin: '0 auto 14px', display: 'block', objectFit: 'contain' }}
           />
-          <h1 style={{ fontSize: 22, fontWeight: 900, letterSpacing: -0.5, margin: '0 0 6px' }}>
-            Portal do Aluno
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '5px 14px',
+            borderRadius: 999,
+            background: 'rgba(163,230,53,0.14)',
+            border: '1px solid rgba(163,230,53,0.38)',
+            color: 'var(--neon)',
+            fontSize: 11,
+            fontWeight: 900,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            marginBottom: 12
+          }}>
+            <Zap size={13} fill="#A3E635" />
+            <span>Acesso Direto ao App</span>
+          </div>
+
+          <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: -0.5, margin: '0 0 6px' }}>
+            Entre no seu Aplicativo
           </h1>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>
-            Digite o e-mail utilizado na sua compra para acessar
+          <p style={{ fontSize: 13.5, color: '#94A3B8', margin: 0, lineHeight: 1.45 }}>
+            Coloque seu celular e seu e-mail para acessar todos os treinos, dietas e rádios agora mesmo.
           </p>
         </div>
 
-        {/* Card de Login */}
+        {/* Card Principal */}
         <div style={{
-          background: '#121212',
-          border: '1.5px solid rgba(163,230,53,0.3)',
+          background: '#121316',
+          border: '1.5px solid rgba(163,230,53,0.35)',
           borderRadius: 24,
-          padding: '26px 20px',
-          boxShadow: '0 10px 40px rgba(0,0,0,0.8), 0 0 20px rgba(163,230,53,0.1)'
+          padding: '24px 20px',
+          boxShadow: '0 14px 45px rgba(0,0,0,0.8), 0 0 24px rgba(163,230,53,0.1)'
         }}>
-          
-          {/* Mensagem de Sucesso */}
+          {/* Sucesso */}
           {successInfo && (
             <div style={{
-              background: 'rgba(34,197,94,0.15)',
+              background: 'rgba(34,197,94,0.14)',
               border: '1.5px solid #22C55E',
-              borderRadius: 14,
+              borderRadius: 16,
               padding: '14px 16px',
               marginBottom: 18,
-              textAlign: 'center',
-              animation: 'pulse 1s'
+              textAlign: 'center'
             }}>
-              <div style={{ fontSize: 22, marginBottom: 4 }}>🎉</div>
-              <div style={{ fontSize: 14, fontWeight: 900, color: '#22C55E' }}>
-                ACESSO LIBERADO COM SUCESSO!
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#4ADE80', fontWeight: 900, fontSize: 14 }}>
+                <CheckCircle2 size={18} />
+                <span>ACESSO LIBERADO!</span>
               </div>
-              <div style={{ fontSize: 12, color: '#ddd', marginTop: 4 }}>
-                <strong>{successInfo.planName}</strong> • {successInfo.daysRemaining} dias restantes
-              </div>
-              <div style={{ fontSize: 11, color: '#aaa', marginTop: 2 }}>
-                Entrando no seu aplicativo...
+              <div style={{ fontSize: 12, color: '#E2E8F0', marginTop: 4 }}>
+                Entrando direto no Nexa FIT PRO...
               </div>
             </div>
           )}
 
-          {/* Mensagem de Erro */}
+          {/* Erro */}
           {error && (
             <div style={{
               background: 'rgba(239,68,68,0.12)',
@@ -135,120 +155,158 @@ export default function Login() {
               marginBottom: 18,
               color: '#FCA5A5',
               fontSize: 13,
+              fontWeight: 700,
               lineHeight: 1.4
             }}>
-              <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, color: '#EF4444' }}>
-                <span>⚠️</span>
-                <span>{error}</span>
-              </div>
-              {hint && <div style={{ fontSize: 11, color: '#ccc' }}>{hint}</div>}
+              ⚠️ {error}
             </div>
           )}
 
-          {/* Formulário de Login */}
+          {/* Formulário Celular + E-mail */}
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Campo Celular */}
             <div>
               <label style={{
                 display: 'block',
                 fontSize: 11,
-                fontWeight: 800,
+                fontWeight: 900,
                 color: 'var(--neon)',
                 textTransform: 'uppercase',
-                letterSpacing: 0.5,
-                marginBottom: 8
+                letterSpacing: '0.06em',
+                marginBottom: 7
               }}>
-                SEU E-MAIL DE COMPRA
+                Seu Celular (WhatsApp)
               </label>
-              
               <div style={{ position: 'relative' }}>
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="exemplo@gmail.com"
-                  autoFocus
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(formatPhoneBR(e.target.value))}
+                  placeholder="(11) 99999-9999"
                   required
                   style={{
                     width: '100%',
                     height: 52,
-                    background: '#1a1a1a',
+                    background: '#1A1B1F',
                     border: '1.5px solid rgba(255,255,255,0.12)',
                     borderRadius: 14,
-                    padding: '0 16px 0 42px',
+                    padding: '0 16px 0 44px',
                     color: '#fff',
-                    fontSize: 15,
+                    fontSize: 15.5,
+                    fontWeight: 600,
                     outline: 'none',
-                    transition: 'all 0.2s ease',
-                    boxSizing: 'border-box'
+                    boxSizing: 'border-box',
+                    transition: 'border-color 0.2s ease'
                   }}
-                  onFocus={(e) => e.target.style.borderColor = 'var(--neon)'}
-                  onBlur={(e) => e.target.style.borderColor = 'rgba(255,255,255,0.12)'}
+                  onFocus={(e) => { e.target.style.borderColor = 'var(--neon)' }}
+                  onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.12)' }}
                 />
-                <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontSize: 18, opacity: 0.7 }}>
-                  ✉️
-                </span>
+                <Smartphone
+                  size={18}
+                  color="#A3E635"
+                  style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', opacity: 0.85 }}
+                />
               </div>
-              
-              <p style={{ fontSize: 11, color: '#777', margin: '8px 0 0', lineHeight: 1.4 }}>
-                O mesmo e-mail preenchido na confirmação de pagamento do PIX ou Cartão.
-              </p>
             </div>
 
-            {/* Botão Entrar */}
+            {/* Campo E-mail */}
+            <div>
+              <label style={{
+                display: 'block',
+                fontSize: 11,
+                fontWeight: 900,
+                color: 'var(--neon)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                marginBottom: 7
+              }}>
+                Seu E-mail
+              </label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="exemplo@gmail.com"
+                  required
+                  style={{
+                    width: '100%',
+                    height: 52,
+                    background: '#1A1B1F',
+                    border: '1.5px solid rgba(255,255,255,0.12)',
+                    borderRadius: 14,
+                    padding: '0 16px 0 44px',
+                    color: '#fff',
+                    fontSize: 15.5,
+                    fontWeight: 600,
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                    transition: 'border-color 0.2s ease'
+                  }}
+                  onFocus={(e) => { e.target.style.borderColor = 'var(--neon)' }}
+                  onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.12)' }}
+                />
+                <Mail
+                  size={18}
+                  color="#A3E635"
+                  style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', opacity: 0.85 }}
+                />
+              </div>
+            </div>
+
+            {/* Botão de Acesso Direto */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !!successInfo}
+              className="quiz-cta"
               style={{
-                height: 52,
+                marginTop: 4,
+                height: 54,
+                padding: '0 20px',
                 borderRadius: 14,
-                border: 'none',
-                background: 'linear-gradient(135deg, #BEF264 0%, #A3E635 100%)',
-                color: '#000',
+                fontSize: 15.5,
                 fontWeight: 900,
-                fontSize: 15,
-                cursor: loading ? 'default' : 'pointer',
-                boxShadow: '0 4px 20px rgba(163,230,53,0.45)',
+                boxShadow: '0 6px 24px rgba(163,230,53,0.45)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 8,
-                textTransform: 'uppercase',
-                letterSpacing: 0.5,
-                transition: 'all 0.2s'
+                gap: 8
               }}
             >
-              {loading ? 'VALIDANDO ACESSO...' : 'ENTRAR NO APP ⚡'}
+              {loading ? 'LIBERANDO ACESSO...' : successInfo ? 'ACESSO LIBERADO ✓' : 'ENTRAR NO APLICATIVO ⚡'}
             </button>
           </form>
 
-          {/* Badges de Segurança */}
+          {/* Selos de Confiança */}
           <div style={{
             display: 'flex',
             justifyContent: 'space-around',
-            borderTop: '1px solid rgba(255,255,255,0.06)',
+            borderTop: '1px solid rgba(255,255,255,0.08)',
             marginTop: 20,
-            paddingTop: 16,
+            paddingTop: 14,
             fontSize: 11,
-            color: '#888'
+            color: '#94A3B8'
           }}>
-            <span>🔒 Acesso Seguro</span>
-            <span>⚡ Sincronização Instantânea</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Lock size={12} color="#A3E635" /> Acesso Imediato
+            </span>
+            <span>⚡ Treinos, Dieta &amp; Rádio 24h</span>
           </div>
-
         </div>
 
-        {/* Link para o Quiz/Compra */}
-        <div style={{ textAlign: 'center', marginTop: 22 }}>
-          <p style={{ fontSize: 13, color: '#aaa', margin: 0 }}>
-            Ainda não adquiriu o seu plano?{' '}
-            <Link to="/quiz" style={{ color: 'var(--neon)', fontWeight: 800, textDecoration: 'none' }}>
-              Fazer Avaliação & Comprar
+        {/* Link Secundário para Página de Planos */}
+        <div style={{ textAlign: 'center', marginTop: 20 }}>
+          <p style={{ fontSize: 13, color: '#94A3B8', margin: 0 }}>
+            Quer conhecer os planos?{' '}
+            <Link to="/v2" style={{ color: 'var(--neon)', fontWeight: 800, textDecoration: 'none' }}>
+              Ver Oferta Especial
             </Link>
           </p>
         </div>
-
       </div>
-
     </div>
   )
 }

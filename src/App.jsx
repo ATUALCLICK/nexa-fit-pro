@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import QuizFunnel from './pages/QuizFunnel'
+import SalesPageV2 from './pages/SalesPageV2'
 import DashboardNexaFit from './pages/DashboardNexaFit'
 import TreinosCatalogo from './pages/TreinosCatalogo'
 import Dieta from './pages/Dieta'
@@ -40,14 +41,23 @@ function AppRoutes() {
     trackPageView()
   }, [location.pathname])
 
+  const syncAuth = () => {
+    const purchased = localStorage.getItem('nexafit_purchased') === 'true'
+    const session = getCurrentAuthSession()
+    setHasPurchased(purchased || (session && session.subscription?.isValid))
+  }
+
   useEffect(() => {
-    const checkAuth = () => {
-      const purchased = localStorage.getItem('nexafit_purchased') === 'true'
-      const session = getCurrentAuthSession()
-      setHasPurchased(purchased || (session && session.subscription?.isValid))
+    syncAuth()
+  }, [location.pathname])
+
+  useEffect(() => {
+    window.addEventListener('storage', syncAuth)
+    window.addEventListener('nexafit-auth-change', syncAuth)
+    return () => {
+      window.removeEventListener('storage', syncAuth)
+      window.removeEventListener('nexafit-auth-change', syncAuth)
     }
-    window.addEventListener('storage', checkAuth)
-    return () => window.removeEventListener('storage', checkAuth)
   }, [])
 
   const handleQuizComplete = (answers) => {
@@ -60,11 +70,16 @@ function AppRoutes() {
 
   return (
     <Routes>
-      {/* 1. Portal de Login do Aluno (E-mail de Compra) */}
-      <Route path="/login" element={<Login />} />
+      {/* 1. Portal de Login Direto do Aluno (Celular + E-mail) */}
+      <Route path="/login" element={<Login onSuccess={syncAuth} />} />
+      <Route path="/acesso" element={<Login onSuccess={syncAuth} />} />
+      <Route path="/entrar" element={<Login onSuccess={syncAuth} />} />
 
       {/* 2. Funil do Quiz de Alta Conversão */}
       <Route path="/quiz" element={<QuizFunnel onComplete={handleQuizComplete} />} />
+
+      {/* 2b. Página de Vendas V2 (Fluxo Direto: Intro -> Sexo -> Oferta) */}
+      <Route path="/v2" element={<SalesPageV2 onComplete={handleQuizComplete} />} />
 
       {/* 3. Painel Privilegiado de Métricas, Funil Inlead & Remarketing (/dash) */}
       <Route path="/dash" element={<DashFunnel />} />
