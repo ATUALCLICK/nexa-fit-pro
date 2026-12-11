@@ -364,20 +364,56 @@ function GenderSelectScreenV2({ onSelect }) {
   )
 }
 
+function decorateCheckoutUrl(urlStr) {
+  if (!urlStr) return ''
+  try {
+    if (typeof window !== 'undefined' && typeof window.__trackgo_decorate === 'function') {
+      return window.__trackgo_decorate(urlStr)
+    }
+    const u = new URL(urlStr, window.location.href)
+    const params = new URLSearchParams(window.location.search)
+    const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'src', 'sck', 'fbclid', 'gclid']
+    const utms = {}
+
+    utmKeys.forEach((k) => {
+      const val = params.get(k) || localStorage.getItem(`tg_${k}`) || ''
+      if (val) {
+        utms[k] = val
+        if (!u.searchParams.has(k)) u.searchParams.set(k, val)
+      }
+    })
+
+    if (!u.searchParams.has('src') && (utms.utm_campaign || utms.utm_content)) {
+      const srcParts = [utms.utm_campaign, utms.utm_content, utms.fbclid].filter(Boolean)
+      if (srcParts.length) u.searchParams.set('src', srcParts.join('|'))
+    }
+    if (!u.searchParams.has('sck') && (utms.utm_campaign || utms.utm_content)) {
+      u.searchParams.set('sck', `${utms.utm_campaign || ''}|${utms.utm_content || ''}`)
+    }
+
+    const fbp = getFbp()
+    const fbc = getFbc()
+    if (fbp && !u.searchParams.has('fbp')) u.searchParams.set('fbp', fbp)
+    if (fbc && !u.searchParams.has('fbc')) u.searchParams.set('fbc', fbc)
+    return u.toString()
+  } catch (e) {
+    return urlStr
+  }
+}
+
 // ── BLOCO REUTILIZÁVEL DOS 2 PLANOS (BÁSICO R$ 9,90 + PREMIUM R$ 19,90) ──
 function PlansBlockV2({ onBuy }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
       {V2_PLANS.map((plan) => {
         const isPrem = plan.isPremium
+        const href = decorateCheckoutUrl(plan.checkoutUrl)
         return (
           <div key={plan.id} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {/* Barra Resumo Topo do Plano */}
-            <div
-              onClick={() => onBuy(plan)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && onBuy(plan)}
+            <a
+              href={href || '#'}
+              onClick={(e) => onBuy(plan, e)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -386,7 +422,8 @@ function PlansBlockV2({ onBuy }) {
                 borderRadius: 14,
                 background: isPrem ? 'rgba(163,230,53,0.08)' : '#141414',
                 border: isPrem ? '1.5px solid rgba(163,230,53,0.5)' : '1.5px solid rgba(34,197,94,0.45)',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                textDecoration: 'none'
               }}
             >
               <span style={{ fontSize: 14, fontWeight: 900, color: '#fff', letterSpacing: '0.02em' }}>
@@ -408,7 +445,7 @@ function PlansBlockV2({ onBuy }) {
                   {plan.price}
                 </div>
               </div>
-            </div>
+            </a>
 
             {/* Card Comparativo Detalhado */}
             <div style={{
@@ -584,11 +621,17 @@ function PlansBlockV2({ onBuy }) {
               </div>
             </div>
 
-            {/* Botão de Compra abaixo do Card */}
-            <button
-              onClick={() => onBuy(plan)}
+            {/* Botão de Compra abaixo do Card (Link real para rastreio automático Track Go) */}
+            <a
+              href={href || '#'}
+              onClick={(e) => onBuy(plan, e)}
               className={isPrem ? 'quiz-cta' : ''}
               style={isPrem ? {
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textDecoration: 'none',
+                boxSizing: 'border-box',
                 marginTop: 0,
                 padding: '17px 20px',
                 fontSize: 16,
@@ -597,6 +640,11 @@ function PlansBlockV2({ onBuy }) {
                 borderRadius: 14
               } : {
                 width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textDecoration: 'none',
+                boxSizing: 'border-box',
                 padding: '16px 20px',
                 borderRadius: 14,
                 border: 'none',
@@ -612,7 +660,7 @@ function PlansBlockV2({ onBuy }) {
               }}
             >
               {plan.ctaLabel}
-            </button>
+            </a>
           </div>
         )
       })}
@@ -842,14 +890,16 @@ function OfferScreenV2({ gender, onBack, onCompleteTestAccess }) {
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0')
   const secs = String(secondsLeft % 60).padStart(2, '0')
 
-  const handleBuyPlan = (plan) => {
+  const handleBuyPlan = (plan, e) => {
     playBeepV2(860, 0.09)
 
     try {
       localStorage.setItem('nexafit_pending_plan', plan.id)
       localStorage.setItem('nexafit_quiz_draft', JSON.stringify({ gender, funnel_version: 'v2' }))
-    } catch (e) {}
+    } catch (err) {}
 
+    // Track Go (index.html) já dispara fbq('track', 'InitiateCheckout') e sendPing no clique em <a>.
+    // Enviamos apenas o espelho server-side (CAPI) com valor e IDs para evitar duplicidade no browser.
     trackInitiateCheckout(
       plan.priceValue,
       'BRL',
@@ -859,25 +909,16 @@ function OfferScreenV2({ gender, onBack, onCompleteTestAccess }) {
         content_ids: [plan.id],
         content_type: 'product',
         num_items: 1
-      }
+      },
+      { skipPixel: true }
     )
 
     try {
       trackQuizCheckout({ id: plan.id, title: plan.name, price: plan.price }, { gender, funnel_version: 'v2' })
-    } catch (e) {}
+    } catch (err) {}
 
-    if (plan.checkoutUrl && plan.checkoutUrl.startsWith('http')) {
-      try {
-        const url = new URL(plan.checkoutUrl)
-        const fbp = getFbp()
-        const fbc = getFbc()
-        if (fbp) url.searchParams.set('fbp', fbp)
-        if (fbc) url.searchParams.set('fbc', fbc)
-        window.location.href = url.toString()
-      } catch (e) {
-        window.location.href = plan.checkoutUrl
-      }
-    } else {
+    if (!plan.checkoutUrl || !plan.checkoutUrl.startsWith('http')) {
+      if (e) e.preventDefault()
       setPendingConfigPlan(plan)
     }
   }

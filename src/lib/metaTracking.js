@@ -107,7 +107,7 @@ export function captureFbclid() {
  * Obtém o _fbc atual (do cookie ou localStorage como fallback)
  */
 export function getFbc() {
-  return getCookie('_fbc') || localStorage.getItem('nexafit_fbc') || null
+  return getCookie('_fbc') || localStorage.getItem('nexafit_fbc') || localStorage.getItem('tg_fbc') || null
 }
 
 // ─── Gerador de Event ID para Desduplicação ─────────────────────
@@ -307,14 +307,16 @@ export function trackCompleteRegistration(userData = {}, customData = {}) {
 /**
  * Track InitiateCheckout — início do checkout/pagamento
  */
-export function trackInitiateCheckout(value, currency = 'BRL', userData = {}, customData = {}) {
+export function trackInitiateCheckout(value, currency = 'BRL', userData = {}, customData = {}, options = {}) {
   const eventId = generateEventId()
   const params = {
     value: value.toString(),
     currency,
     ...customData,
   }
-  firePixelEvent('InitiateCheckout', params, eventId)
+  if (!options?.skipPixel) {
+    firePixelEvent('InitiateCheckout', params, eventId)
+  }
   sendServerEvent('InitiateCheckout', eventId, userData, params)
 }
 
