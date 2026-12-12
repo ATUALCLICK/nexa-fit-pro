@@ -121,184 +121,18 @@ function FeatureRowIcon({ type, isPremium }) {
   }
 }
 
-// ── 0. INTRO SCREEN (Mantida igual à apresentação principal do Nexa FIT PRO) ──
-function IntroScreenV2({ onStart }) {
-  return (
-    <div style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center', padding: '10px 16px 40px' }}>
-      {/* Logo Grande Centralizado */}
-      <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
-        <img
-          src="/logo.png"
-          alt="NEXA FIT PRO"
-          style={{ width: '84%', maxWidth: 290, height: 'auto', display: 'block' }}
-        />
-      </div>
-
-      {/* Badge de Aplicativo */}
-      <div style={{
-        display: 'inline-flex', alignItems: 'center', gap: 6,
-        padding: '6px 16px', borderRadius: 999,
-        background: 'rgba(163,230,53,0.15)', border: '1px solid rgba(163,230,53,0.4)',
-        color: 'var(--neon)', fontSize: 11.5, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.06em',
-        marginBottom: 14
-      }}>
-        📱 APLICATIVO FITNESS COMPLETO • PROTOCOLO 2026
-      </div>
-
-      {/* Headline */}
-      <h1 style={{
-        fontFamily: 'var(--font-primary)',
-        fontSize: 'clamp(22px, 5.8vw, 30px)',
-        fontWeight: 900,
-        lineHeight: 1.15,
-        color: '#FFFFFF',
-        marginBottom: 12,
-        textTransform: 'uppercase'
-      }}>
-        SEU APLICATIVO DEFINITIVO DE <span style={{ color: 'var(--neon)', textShadow: '0 0 20px rgba(163,230,53,0.6)' }}>TREINO, DIETA &amp; RESULTADOS</span>
-      </h1>
-
-      {/* Subheadline */}
-      <p style={{
-        fontSize: 'clamp(13.5px, 3.8vw, 15px)',
-        color: '#CBD5E1',
-        fontWeight: 500,
-        lineHeight: 1.5,
-        marginBottom: 18
-      }}>
-        Muito mais que uma simples planilha ou dieta: tenha no seu celular o <strong style={{ color: '#fff' }}>ecossistema completo</strong> com treinos em vídeo para <strong style={{ color: 'var(--neon)' }}>casa ou academia</strong>, cardápio inteligente com IA, rastreador de corrida GPS e rádios exclusivas.
-      </p>
-
-      {/* Vídeo Hero */}
-      <div style={{
-        position: 'relative',
-        borderRadius: 20,
-        overflow: 'hidden',
-        border: '1.5px solid rgba(163,230,53,0.35)',
-        boxShadow: '0 0 30px rgba(163,230,53,0.25)',
-        marginBottom: 18,
-        background: '#000',
-        maxHeight: 280
-      }}>
-        <video
-          src="/videos/quiz-result.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover' }}
-        />
-        <div style={{
-          position: 'absolute', bottom: 8, left: 10, right: 10,
-          background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)',
-          borderRadius: 10, padding: '6px 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-          border: '1px solid rgba(163,230,53,0.3)'
-        }}>
-          <span style={{ color: 'var(--neon)', fontSize: 12 }}>⚡</span>
-          <span style={{ fontSize: 11.5, fontWeight: 700, color: '#fff' }}>Treine onde quiser: em casa ou na academia (15–30 min/dia)</span>
-        </div>
-      </div>
-
-      {/* 6 Recursos Exclusivos */}
-      <div style={{
-        background: '#111215',
-        borderRadius: 18,
-        padding: '16px',
-        marginBottom: 18,
-        border: '1px solid rgba(255,255,255,0.08)',
-        textAlign: 'left'
-      }}>
-        <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--neon)', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>
-          ⚡ O QUE VOCÊ DESBLOQUEIA NO APLICATIVO:
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#E2E8F0', lineHeight: 1.35 }}>
-            <span style={{ color: 'var(--neon)', fontSize: 14 }}>✓</span>
-            <span><strong>Treinos em Vídeo</strong> (casa ou academia)</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#E2E8F0', lineHeight: 1.35 }}>
-            <span style={{ color: 'var(--neon)', fontSize: 14 }}>✓</span>
-            <span><strong>Dieta &amp; Macros IA</strong> individualizada</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#E2E8F0', lineHeight: 1.35 }}>
-            <span style={{ color: 'var(--neon)', fontSize: 14 }}>✓</span>
-            <span><strong>Modo Corrida &amp; GPS</strong> integrado</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#E2E8F0', lineHeight: 1.35 }}>
-            <span style={{ color: 'var(--neon)', fontSize: 14 }}>✓</span>
-            <span><strong>Rádio Fitness 24h</strong> sem anúncios</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#E2E8F0', lineHeight: 1.35 }}>
-            <span style={{ color: 'var(--neon)', fontSize: 14 }}>✓</span>
-            <span><strong>Controle de Água</strong> e métricas diárias</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#E2E8F0', lineHeight: 1.35 }}>
-            <span style={{ color: 'var(--neon)', fontSize: 14 }}>✓</span>
-            <span><strong>Comunidade VIP</strong> e suporte ativo</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Imagem Oficial */}
-      <div style={{
-        borderRadius: 18,
-        overflow: 'hidden',
-        border: '1.5px solid rgba(163,230,53,0.35)',
-        boxShadow: '0 8px 30px rgba(0,0,0,0.5)',
-        marginBottom: 18,
-        background: '#000'
-      }}>
-        <img
-          src="/comunidade_app_intro.jpg"
-          alt="Comunidade Oficial Nexa FIT PRO"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-        />
-      </div>
-
-      {/* Botão CTA Principal */}
-      <button
-        onClick={() => {
-          playBeepV2(750, 0.08)
-          onStart()
-        }}
-        className="quiz-cta"
-        style={{
-          width: '100%',
-          maxWidth: 460,
-          margin: '0 0 12px',
-          padding: '18px 20px',
-          fontSize: '16px',
-          fontWeight: 900,
-          letterSpacing: '0.05em',
-          textTransform: 'uppercase',
-          boxShadow: '0 6px 25px rgba(163,230,53,0.5)',
-          animation: 'pulse 2s infinite'
-        }}
-      >
-        DESBLOQUEAR MEU ACESSO AO APP ⚡
-      </button>
-
-      <p style={{ fontSize: 12, color: '#94A3B8', margin: '0 0 14px', fontWeight: 500 }}>
-        ⚡ Acesso rápido e direto em menos de 30 segundos
-      </p>
-
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-        <span style={{ color: '#F59E0B' }}>⭐⭐⭐⭐⭐</span>
-        <span style={{ fontSize: 12.5, color: '#CBD5E1', fontWeight: 600 }}>Nota 4.9/5 • Mais de 147.000 usuários ativos</span>
-      </div>
-    </div>
-  )
-}
-
-// ── 1. ESCOLHA DE SEXO (Vai direto para a oferta após escolher) ──
+// ── 0. ESCOLHA DE SEXO (Tela Inicial Direta da V2 -> Vai direto para a oferta) ──
 function GenderSelectScreenV2({ onSelect }) {
   return (
-    <div style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center', padding: '16px 16px 40px' }}>
-      <h2 style={{ fontSize: 'clamp(22px, 5.5vw, 26px)', fontWeight: 900, color: '#fff', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '-0.02em' }}>
-        QUAL É O SEU <span style={{ color: 'var(--neon)' }}>GÊNERO BIOLÓGICO?</span>
-      </h2>
-      <p style={{ fontSize: 14.5, color: '#CBD5E1', fontWeight: 500, marginBottom: 28 }}>
-        Para liberar o plano e os treinos ideais para o seu corpo
+    <div style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center', padding: '10px 16px 40px' }}>
+      <p style={{ fontSize: 13.5, color: '#94A3B8', fontWeight: 700, marginBottom: 4 }}>
+        Bem-vindo ao NEXA FIT PRO
+      </p>
+      <h1 style={{ fontSize: 'clamp(22px, 5.5vw, 27px)', fontWeight: 900, color: '#fff', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '-0.02em' }}>
+        QUAL É O SEU <span style={{ color: 'var(--neon)' }}>GÊNERO?</span>
+      </h1>
+      <p style={{ fontSize: 14, color: '#CBD5E1', fontWeight: 500, marginBottom: 26 }}>
+        Escolha abaixo para liberar os resultados e seu plano com desconto
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
@@ -1005,82 +839,20 @@ function OfferScreenV2({ gender, onBack, onCompleteTestAccess }) {
         </div>
       </div>
 
-      {/* ── 1. HERO DIRETO DA OFERTA ── */}
-      <div style={{ textAlign: 'center', marginBottom: 24 }}>
-        <div style={{
-          borderRadius: 20,
-          overflow: 'hidden',
-          border: '1.5px solid rgba(163,230,53,0.35)',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.6)',
-          marginBottom: 14,
-          background: '#000'
-        }}>
-          <img
-            src="/comunidade_nexafit.jpg"
-            alt="Comunidade Nexa FIT PRO"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-          />
-        </div>
-
-        <p style={{ fontSize: 13.5, color: '#CBD5E1', lineHeight: 1.5, marginBottom: 14, fontWeight: 500 }}>
-          Junte-se a milhares de {isMale ? 'alunos' : 'alunas'} que já transformaram o corpo com treinos simples, diretos e feitos sob medida — tudo por um valor simbólico.
-        </p>
-
-        <h1 style={{ fontSize: 'clamp(20px, 5.4vw, 24px)', fontWeight: 900, color: '#fff', lineHeight: 1.2 }}>
-          Escolha o plano e dê início à sua evolução.
-        </h1>
-      </div>
-
-      {/* ── 2. CARDS DOS PLANOS (R$ 9,90 E R$ 19,90) ── */}
-      <div style={{ marginBottom: 32 }}>
-        <PlansBlockV2 onBuy={handleBuyPlan} />
-      </div>
-
-      {/* ── 3. PROVA SOCIAL / AVALIAÇÕES ── */}
-      <div style={{ marginBottom: 30 }}>
-        <h2 style={{ fontSize: 16.5, fontWeight: 900, color: '#fff', textAlign: 'center', lineHeight: 1.35, marginBottom: 16 }}>
+      {/* ── 1. TOPO COM RESULTADOS: AVALIAÇÕES + ANTES E DEPOIS ── */}
+      <div style={{ marginBottom: 26 }}>
+        <h1 style={{ fontSize: 'clamp(17px, 4.6vw, 20px)', fontWeight: 900, color: '#fff', textAlign: 'center', lineHeight: 1.35, marginBottom: 14 }}>
           Aprovado por milhares de alunos. Nota <span style={{ color: 'var(--neon)' }}>4.8 ⭐</span> com mais de 10.000 avaliações.
-        </h2>
+        </h1>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16 }}>
-          {reviews.map((rev, idx) => (
-            <div
-              key={idx}
-              style={{
-                background: '#141414',
-                border: '1px solid rgba(255,255,255,0.09)',
-                borderRadius: 16,
-                padding: 14,
-                display: 'flex',
-                gap: 12,
-                alignItems: 'flex-start'
-              }}
-            >
-              <img
-                src={rev.avatar}
-                alt={rev.name}
-                style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid var(--neon)', flexShrink: 0 }}
-              />
-              <div>
-                <div style={{ display: 'flex', gap: 2, marginBottom: 3 }}>
-                  {[...Array(5)].map((_, sIdx) => (
-                    <Star key={sIdx} size={13} fill="#FACC15" color="#FACC15" />
-                  ))}
-                </div>
-                <div style={{ fontSize: 13.5, fontWeight: 900, color: '#fff', marginBottom: 4 }}>{rev.name}</div>
-                <p style={{ fontSize: 12.5, color: '#CBD5E1', lineHeight: 1.45, margin: 0 }}>{rev.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Card Antes & Depois */}
+        {/* Card Antes & Depois em Destaque no Topo */}
         <div style={{
           background: '#141414',
-          border: '1px solid rgba(163,230,53,0.28)',
+          border: '1.5px solid rgba(163,230,53,0.35)',
           borderRadius: 18,
           overflow: 'hidden',
-          boxShadow: '0 8px 26px rgba(0,0,0,0.45)'
+          boxShadow: '0 10px 30px rgba(0,0,0,0.55)',
+          marginBottom: 14
         }}>
           <div style={{ position: 'relative', background: '#000' }}>
             <img
@@ -1113,6 +885,54 @@ function OfferScreenV2({ gender, onBack, onCompleteTestAccess }) {
             </p>
           </div>
         </div>
+
+        {/* Comentários de Alunos */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {reviews.map((rev, idx) => (
+            <div
+              key={idx}
+              style={{
+                background: '#141414',
+                border: '1px solid rgba(255,255,255,0.09)',
+                borderRadius: 16,
+                padding: 14,
+                display: 'flex',
+                gap: 12,
+                alignItems: 'flex-start'
+              }}
+            >
+              <img
+                src={rev.avatar}
+                alt={rev.name}
+                style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid var(--neon)', flexShrink: 0 }}
+              />
+              <div>
+                <div style={{ display: 'flex', gap: 2, marginBottom: 3 }}>
+                  {[...Array(5)].map((_, sIdx) => (
+                    <Star key={sIdx} size={13} fill="#FACC15" color="#FACC15" />
+                  ))}
+                </div>
+                <div style={{ fontSize: 13.5, fontWeight: 900, color: '#fff', marginBottom: 4 }}>{rev.name}</div>
+                <p style={{ fontSize: 12.5, color: '#CBD5E1', lineHeight: 1.45, margin: 0 }}>{rev.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── 2. CHAMADA + CARDS DOS PLANOS (R$ 9,90 E R$ 19,90) ── */}
+      <div style={{ textAlign: 'center', marginBottom: 18 }}>
+        <p style={{ fontSize: 13.5, color: '#CBD5E1', lineHeight: 1.5, marginBottom: 10, fontWeight: 500 }}>
+          Junte-se a milhares de {isMale ? 'alunos' : 'alunas'} que já transformaram o corpo com treinos simples, diretos e feitos sob medida — tudo por um valor simbólico.
+        </p>
+
+        <h2 style={{ fontSize: 'clamp(20px, 5.4vw, 24px)', fontWeight: 900, color: '#fff', lineHeight: 1.2, margin: 0 }}>
+          Escolha o plano e dê início à sua evolução.
+        </h2>
+      </div>
+
+      <div style={{ marginBottom: 32 }}>
+        <PlansBlockV2 onBuy={handleBuyPlan} />
       </div>
 
       {/* ── 4. 2 BÔNUS EXCLUSIVOS SÓ HOJE ── */}
@@ -1495,22 +1315,22 @@ function OfferScreenV2({ gender, onBack, onCompleteTestAccess }) {
   )
 }
 
-// ── COMPONENTE PRINCIPAL DO FUNIL V2 (3 ETAPAS) ──
+// ── COMPONENTE PRINCIPAL DO FUNIL V2 (2 ETAPAS DIRETAS: GÊNERO -> OFERTA) ──
 export default function SalesPageV2({ onComplete }) {
   const navigate = useNavigate()
-  const [step, setStep] = useState('intro') // 'intro' | 'gender' | 'offer'
+  const [step, setStep] = useState('gender') // 'gender' | 'offer'
   const [gender, setGender] = useState('female')
 
   useEffect(() => {
     captureUtms()
     getOrInitSession()
-    const stepIndex = step === 'intro' ? 0 : step === 'gender' ? 1 : 2
+    const stepIndex = step === 'gender' ? 0 : 1
     const screenType = step === 'offer' ? 'checkout' : step
     trackQuizStep(
       { id: `v2_${step}`, type: screenType },
       stepIndex,
-      3,
-      { gender: step === 'intro' ? null : gender, funnel_version: 'v2' }
+      2,
+      { gender: step === 'gender' ? null : gender, funnel_version: 'v2' }
     )
 
     if (step === 'offer') {
@@ -1542,40 +1362,13 @@ export default function SalesPageV2({ onComplete }) {
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
           borderBottom: '1px solid rgba(255,255,255,0.06)',
-          padding: '8px 16px 10px'
+          padding: '10px 16px 12px'
         }}>
-          <div style={{ maxWidth: 480, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 36 }}>
-            <button
-              onClick={() => setStep('intro')}
-              style={{
-                background: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                color: '#fff',
-                borderRadius: 10,
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: 'pointer',
-                padding: '5px 12px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4
-              }}
-            >
-              <span>←</span>
-              <span>Voltar</span>
-            </button>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <img src="/favicon.svg" alt="Nexa FIT PRO" style={{ height: 20, width: 20 }} />
-              <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '0.04em', color: '#fff' }}>
-                NEXA <span style={{ color: 'var(--neon)' }}>FIT PRO</span>
-              </span>
-            </div>
-
-            <div style={{ width: 60 }} />
+          <div style={{ maxWidth: 480, margin: '0 auto', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <img src="/logo.png" alt="NEXA FIT PRO" style={{ height: 34, objectFit: 'contain' }} />
           </div>
-          <div style={{ maxWidth: 480, margin: '6px auto 0', height: 4, background: '#1c1c1c', borderRadius: 2, overflow: 'hidden' }}>
-            <div style={{ width: '50%', height: '100%', background: 'var(--neon-gradient)', borderRadius: 2 }} />
+          <div style={{ maxWidth: 480, margin: '8px auto 0', height: 4, background: '#1c1c1c', borderRadius: 2, overflow: 'hidden' }}>
+            <div style={{ width: '35%', height: '100%', background: 'var(--neon-gradient)', borderRadius: 2 }} />
           </div>
         </div>
       )}
@@ -1584,18 +1377,10 @@ export default function SalesPageV2({ onComplete }) {
         className={step === 'offer' ? 'quiz-checkout-content' : 'quiz-content'}
         style={{
           animation: 'fadeIn 0.2s ease',
-          paddingTop: step === 'gender' ? 76 : 12,
+          paddingTop: step === 'gender' ? 84 : 12,
           paddingBottom: step === 'offer' ? 20 : 60
         }}
       >
-        {step === 'intro' && (
-          <IntroScreenV2
-            onStart={() => {
-              setStep('gender')
-              window.scrollTo(0, 0)
-            }}
-          />
-        )}
         {step === 'gender' && (
           <GenderSelectScreenV2 onSelect={handleGenderSelect} />
         )}
